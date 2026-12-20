@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dasher — the gift-finding agent 🎄</title>
+<meta name="description" content="Tell Dasher who you're buying for. Five tiny agents profile, brainstorm, argue, and pick the perfect Christmas gift — with receipts.">
+<style>
+  :root{
+    --green:#0e3b2e; --green2:#14532d; --cream:#fff8ec; --paper:#fffdf7;
+    --gold:#d4a017; --red:#c0392b; --ink:#1f2937; --muted:#6b7280; --line:#e7ddc8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+       background:var(--green);color:var(--ink);}
+  .snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+  .snow span{position:absolute;top:-10px;color:#fff;opacity:.7;animation:fall linear infinite}
+  @keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+  header{position:relative;z-index:1;text-align:center;color:var(--cream);padding:40px 16px 8px}
+  header .logo{font-size:52px;line-height:1}
+  header h1{margin:6px 0 4px;font-size:42px;letter-spacing:.5px}
+  header p{margin:0 auto;max-width:560px;color:#d9e8dd;font-size:16px;line-height:1.5}
+  .countdown{display:inline-block;margin-top:14px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);
+             color:#fff;padding:6px 14px;border-radius:999px;font-size:14px}
+  main{position:relative;z-index:1;max-width:880px;margin:22px auto 60px;padding:0 16px}
+  .card{background:var(--paper);border-radius:18px;padding:22px;box-shadow:0 12px 40px rgba(0,0,0,.35);margin-bottom:18px}
+  .card h2{margin:0 0 14px;font-size:19px;color:var(--green)}
+  label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:14px 0 6px;text-transform:uppercase;letter-spacing:.4px}
+  select,input[type=text]{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font-size:16px;background:#fff}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:560px){.row{grid-template-columns:1fr}}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font-size:14px;cursor:pointer;user-select:none}
+  .chip.on{background:var(--green2);color:#fff;border-color:var(--green2)}
+  .slider-wrap{display:flex;align-items:center;gap:12px}
+  input[type=range]{flex:1;accent-color:var(--green2);height:28px}
+  .budget-val{font-weight:700;font-size:18px;color:var(--green);min-width:64px;text-align:right}
+  .avoid{display:flex;flex-wrap:wrap;gap:14px;font-size:15px}
+  .avoid label{display:flex;align-items:center;gap:6px;margin:0;text-transform:none;letter-spacing:0;color:var(--ink);font-weight:500}
+  button.cta{width:100%;margin-top:20px;background:var(--red);color:#fff;border:0;border-radius:12px;
+             padding:16px;font-size:18px;font-weight:700;cursor:pointer}
+  button.cta:active{transform:scale(.99)}
+  #trace{display:none}
+  .agent{border-left:3px solid var(--gold);padding:8px 0 8px 14px;margin:12px 0;opacity:0;transform:translateY(6px);transition:all .45s ease}
+  .agent.show{opacity:1;transform:none}
+  .agent b{color:var(--green)}
+  .agent ul{margin:4px 0 0;padding-left:18px;color:#374151;font-size:15px;line-height:1.55}
+  #results{display:none}
+  .pick{border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0;background:#fff}
+  .pick.top{border:2px solid var(--gold);background:#fffaf0}
+  .pick .head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .pick .emoji{font-size:30px}
+  .pick .name{font-size:19px;font-weight:700}
+  .pick .price{margin-left:auto;font-weight:700;color:var(--green);font-size:18px}
+  .pick .blurb{color:#4b5563;margin:6px 0 10px;line-height:1.5}
+  .score{font-weight:800;color:var(--red)}
+  .bars{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:8px}
+  @media(max-width:560px){.bars{grid-template-columns:repeat(2,1fr)}}
+  .bar{font-size:12px;color:var(--muted)}
+  .bar .track{height:7px;background:#f1e9d6;border-radius:99px;margin-top:3px;overflow:hidden}
+  .bar .fill{height:100%;background:var(--green2);border-radius:99px;transition:width .8s ease}
+  .cardmsg{background:#f7f3e8;border:1px dashed var(--gold);border-radius:12px;padding:16px;white-space:pre-wrap;
+           font-family:Georgia,serif;font-size:16px;line-height:1.6}
+  .btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+  .btns button{flex:1;min-width:150px;padding:13px;border-radius:11px;border:1.5px solid var(--green2);
+               background:#fff;color:var(--green2);font-weight:700;font-size:15px;cursor:pointer}
+  .btns button.primary{background:var(--green2);color:#fff}
+  .how{color:#e8f0e9;font-size:15px;line-height:1.65}
+  .how h2{color:var(--cream)}
+  .how code{background:rgba(255,255,255,.14);padding:1px 6px;border-radius:5px}
+  footer{position:relative;z-index:1;text-align:center;color:#b9cec0;font-size:13px;padding:0 16px 34px;line-height:1.7}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#111827;color:#fff;
+         padding:11px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:all .3s;z-index:5}
+  .toast.show{opacity:1;transform:translateX(-50%)}
+</style>
+</head>
+<body>
+<div class="snow" id="snow"></div>
+
+<header>
+  <div class="logo">🦌</div>
+  <h1>Dasher</h1>
+  <p>The gift-finding agent. Tell it who you're buying for — five tiny agents profile, brainstorm, argue, and pick the perfect Christmas gift, with receipts.</p>
+  <div class="countdown" id="countdown"></div>
+</header>
+
+<main>
+  <section class="card">
+    <h2>🎁 Who are we buying for?</h2>
+    <div class="row">
+      <div>
+        <label for="relationship">Relationship</label>
+        <select id="relationship">
+          <option value="friend">Friend</option>
+          <option value="partner">Partner</option>
+          <option value="parent">Parent</option>
+          <option value="sibling">Sibling</option>
+          <option value="colleague">Colleague</option>
+          <option value="child">Child</option>
+          <option value="other">Someone else</option>
+        </select>
+      </div>
+      <div>
+        <label for="name">Their name (optional)</label>
+        <input type="text" id="name" placeholder="e.g. Amber" maxlength="30">
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label for="age">Age</label>
+        <select id="age">
+          <option value="8">Under 12</option>
+          <option value="15">Teen</option>
+          <option value="24">20s</option>
+          <option value="34" selected>30s</option>
+          <option value="45">40s</option>
+          <option value="58">50s</option>
+          <option value="72">60+</option>
+        </select>
+      </div>
+      <div>
+        <label for="vibe">Vibe</label>
+        <select id="vibe">
+          <option value="practical">Practical</option>
+          <option value="cozy">Cozy</option>
+          <option value="funny">Funny</option>
+          <option value="sentimental">Sentimental</option>
+          <option value="luxe">Luxe</option>
+          <option value="techy">Techy</option>
+        </select>
+      </div>
+    </div>
+
+    <label>They're into… (pick any)</label>
+    <div class="chips" id="interests"></div>
+
+    <label>Budget</label>
+    <div class="slider-wrap">
+      <input type="range" id="budget" min="10" max="150" step="5" value="50">
+      <div class="budget-val" id="budgetVal">$50</div>
+    </div>
+
+    <label>Please avoid</label>
+    <div class="avoid" id="avoid">
+      <label><input type="checkbox" value="alcohol"> Alcohol</label>
+      <label><input type="checkbox" value="food"> Food &amp; drink</label>
+      <label><input type="checkbox" value="scented"> Scented things</label>
+      <label><input type="checkbox" value="experiences"> Experiences / vouchers</label>
+    </div>
+
+    <button class="cta" id="go">Ask Dasher 🦌</button>
+  </section>
+
+  <section class="card" id="trace">
+    <h2>🤖 The agents are on it…</h2>
+    <div id="traceBody"></div>
+  </section>
+
+  <section class="card" id="results">
+    <h2>🏆 Dasher's picks</h2>
+    <div id="picks"></div>
+    <h2 style="margin-top:22px">✉️ Card message, ready to copy</h2>
+    <div class="cardmsg" id="cardMsg"></div>
+    <div class="btns">
+      <button class="primary" id="copyCard">Copy card</button>
+      <button id="share">Share this search</button>
+      <button id="again">Try another person</button>
+    </div>
+  </section>
+
+  <section class="how">
+    <h2>How the agent works</h2>
+    <p>Dasher is a five-agent pipeline that runs entirely in your browser — no account, no tracking, no server.
+    A <b>Profiler</b> builds the recipient model, a <b>Constraint checker</b> enforces budget, avoid-list and the
+    Christmas shipping deadline, a <b>Brainstormer</b> searches 74 curated gift ideas, a <b>Critic</b> scores every
+    candidate on interest fit, budget fit, vibe and originality (and explains its cuts), and a <b>Card writer</b>
+    drafts your message. The full trace above is the real reasoning, not a loading animation.</p>
+    <p>Built for <b>Merry Shipmas</b> 🎄 by Huiyu Chen — multimodal foundation models &amp; AI agents @ Meta.</p>
+  </section>
+</main>
+
+<footer>
+  Dasher runs 100% client-side. Prices are typical USD street prices — your mileage (and mall) may vary.<br>
+  Merry Christmas! 🎄
+</footer>
+<div class="toast" id="toast"></div>
+
+<script src="engine.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+
+  // snow
+  var snow = $('snow');
+  for (var i = 0; i < 40; i++) {
+    var s = document.createElement('span');
+    s.textContent = '❄';
+    s.style.left = Math.random() * 100 + 'vw';
+    s.style.fontSize = (8 + Math.random() * 12) + 'px';
+    s.style.animationDuration = (9 + Math.random() * 14) + 's';
+    s.style.animationDelay = (-Math.random() * 20) + 's';
+    snow.appendChild(s);
+  }
+
+  // countdown
+  var days = Dasher.daysToChristmas();
+  $('countdown').textContent = days === 0 ? '🎄 Merry Christmas — it is today!'
+    : '🎄 ' + days + ' day' + (days === 1 ? '' : 's') + ' to Christmas';
+
+  // interest chips
+  var selected = {};
+  var chipsEl = $('interests');
+  Dasher.INTERESTS.forEach(function (name) {
+    var c = document.createElement('span');
+    c.className = 'chip';
+    c.textContent = name;
+    c.onclick = function () {
+      if (selected[name]) { delete selected[name]; c.classList.remove('on'); }
+      else { selected[name] = true; c.classList.add('on'); }
+    };
+    chipsEl.appendChild(c);
+  });
+
+  var budget = $('budget');
+  budget.oninput = function () { $('budgetVal').textContent = '$' + budget.value; };
+
+  function toast(msg) {
+    var t = $('toast'); t.textContent = msg; t.classList.add('show');
+    setTimeout(function () { t.classList.remove('show'); }, 2200);
+  }
+
+  function profileFromForm() {
+    return {
+      relationship: $('relationship').value,
+      name: $('name').value.trim(),
+      age: parseInt($('age').value, 10),
+      vibe: $('vibe').value,
+      interests: Object.keys(selected),
+      budget: parseInt(budget.value, 10),
+      avoid: Array.prototype.map.call(
+        document.querySelectorAll('#avoid input:checked'), function (el) { return el.value; })
+    };
+  }
+
+  function bar(label, val, max) {
+    return '<div class="bar">' + label + ' ' + val + '/' + max +
+      '<div class="track"><div class="fill" style="width:' + Math.round(val / max * 100) + '%"></div></div></div>';
+  }
+
+  var lastCard = '';
+  function run() {
+    var profile = profileFromForm();
+    var r = Dasher.run(profile);
+
+    // trace
+    var traceEl = $('trace'), body = $('traceBody');
+    body.innerHTML = '';
+    traceEl.style.display = 'block';
+    $('results').style.display = 'none';
+    r.trace.forEach(function (t, i) {
+      var d = document.createElement('div');
+      d.className = 'agent';
+      d.innerHTML = '<b>' + (i + 1) + '. ' + t.agent + '</b><ul>' +
+        t.lines.map(function (l) { return '<li>' + l + '</li>'; }).join('') + '</ul>';
+      body.appendChild(d);
+      setTimeout(function () { d.classList.add('show'); }, 350 * i + 100);
+    });
+
+    // results after trace
+    setTimeout(function () {
+      var picksEl = $('picks');
+      if (!r.picks.length) {
+        picksEl.innerHTML = '<p>Dasher found nothing that fits — try raising the budget a little. 🦌</p>';
+      } else {
+        picksEl.innerHTML = r.picks.map(function (p, i) {
+          return '<div class="pick' + (i === 0 ? ' top' : '') + '">' +
+            '<div class="head"><span class="emoji">' + p.gift.emoji + '</span>' +
+            '<span class="name">' + (i === 0 ? '🥇 ' : '') + p.gift.name + '</span>' +
+            '<span class="price">~$' + p.gift.price + '</span></div>' +
+            '<div class="blurb">' + p.gift.blurb + '</div>' +
+            '<div>Agent score: <span class="score">' + p.total + '/100</span>' +
+            (p.matched.length ? ' · matches ' + p.matched.join(', ') : '') + '</div>' +
+            '<div class="bars">' +
+              bar('Interest', p.parts.interest, 40) + bar('Budget', p.parts.budget, 25) +
+              bar('Vibe', p.parts.vibe, 20) + bar('Originality', p.parts.originality, 15) +
+            '</div></div>';
+        }).join('');
+      }
+      lastCard = r.card;
+      $('cardMsg').textContent = r.card;
+      $('results').style.display = 'block';
+      $('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+      // shareable state in hash
+      var q = 'r=' + profile.relationship + '&a=' + profile.age + '&v=' + profile.vibe +
+        '&b=' + profile.budget + '&i=' + profile.interests.join(',') +
+        (profile.avoid.length ? '&x=' + profile.avoid.join(',') : '');
+      history.replaceState(null, '', '#' + q);
+    }, 350 * r.trace.length + 500);
+  }
+
+  $('go').onclick = run;
+  $('again').onclick = function () { window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  $('copyCard').onclick = function () {
+    if (navigator.clipboard) navigator.clipboard.writeText(lastCard).then(function () { toast('Card copied ✉️'); });
+  };
+  $('share').onclick = function () {
+    var url = location.href;
+    if (navigator.share) navigator.share({ title: 'Dasher — gift-finding agent', url: url });
+    else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { toast('Link copied — send it to a friend 🎁'); });
+  };
+
+  // restore from shared link
+  if (location.hash.length > 1) {
+    var params = {};
+    location.hash.slice(1).split('&').forEach(function (kv) {
+      var p = kv.split('='); params[p[0]] = decodeURIComponent(p[1] || '');
+    });
+    if (params.r) $('relationship').value = params.r;
+    if (params.a) $('age').value = params.a;
+    if (params.v) $('vibe').value = params.v;
+    if (params.b) { budget.value = params.b; $('budgetVal').textContent = '$' + params.b; }
+    if (params.i) params.i.split(',').forEach(function (name) {
+      if (Dasher.INTERESTS.indexOf(name) !== -1) {
+        selected[name] = true;
+        Array.prototype.forEach.call(chipsEl.children, function (c) {
+          if (c.textContent === name) c.classList.add('on');
+        });
+      }
+    });
+    if (params.x) params.x.split(',').forEach(function (v) {
+      var el = document.querySelector('#avoid input[value="' + v + '"]');
+      if (el) el.checked = true;
+    });
+    run();
+  }
+})();
+</script>
+</body>
+</html>
