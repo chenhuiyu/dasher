@@ -72,10 +72,53 @@
   .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#111827;color:#fff;
          padding:11px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:all .3s;z-index:5}
   .toast.show{opacity:1;transform:translateX(-50%)}
+
+  body{background:radial-gradient(1100px 600px at 50% -10%,#1d6a4a 0%,var(--green) 55%,#082a20 100%);min-height:100vh}
+  header .logo{animation:bob 3s ease-in-out infinite;display:inline-block;filter:drop-shadow(0 8px 16px rgba(0,0,0,.35))}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-8px) rotate(3deg)}}
+  header h1{background:linear-gradient(90deg,#fff8ec,#f6d365,#fff8ec);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .countdown{backdrop-filter:blur(6px);font-variant-numeric:tabular-nums;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+  .countdown.urgent{background:rgba(192,57,43,.85);border-color:#ffb3a7}
+  .card{border:1px solid rgba(212,160,23,.25)}
+  .chip{transition:all .18s}.chip:hover{transform:translateY(-2px);border-color:var(--gold)}
+  .chip.on{box-shadow:0 4px 14px rgba(20,83,45,.35)}
+  button.cta{background:linear-gradient(135deg,#e74c3c,#c0392b);box-shadow:0 10px 24px rgba(192,57,43,.4);transition:transform .15s,box-shadow .15s}
+  button.cta:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(192,57,43,.5)}
+  .agent{position:relative;background:#fbf7ec;border-radius:0 12px 12px 0;padding:10px 14px 10px 16px}
+  .agent .who{display:flex;align-items:center;gap:8px}
+  .agent .avatar{font-size:22px}
+  .agent .status{margin-left:auto;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--muted)}
+  .agent.done .status{color:var(--green2)}
+  .typing span{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--gold);margin-right:3px;animation:blink 1s infinite}
+  .typing span:nth-child(2){animation-delay:.2s}.typing span:nth-child(3){animation-delay:.4s}
+  @keyframes blink{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+  .progress{height:8px;background:#f1e9d6;border-radius:99px;overflow:hidden;margin-bottom:6px}
+  .progress .pfill{height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--red));border-radius:99px;transition:width .5s ease}
+  .pick{opacity:0;transform:translateY(14px) scale(.98);transition:all .55s cubic-bezier(.2,.9,.3,1.2);position:relative;overflow:hidden}
+  .pick.reveal{opacity:1;transform:none}
+  .pick.top{box-shadow:0 14px 34px rgba(212,160,23,.28)}
+  .medal{font-size:13px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--gold),#b8860b);padding:3px 10px;border-radius:999px}
+  .wrap{position:absolute;inset:0;z-index:3;border:0;cursor:pointer;color:#fff;font:inherit;
+        background:repeating-linear-gradient(45deg,#b91c1c 0 26px,#991b1b 26px 52px);transition:transform .7s ease,opacity .7s ease}
+  .wrap:before,.wrap:after{content:"";position:absolute;background:linear-gradient(90deg,#f6d365,#d4a017,#f6d365)}
+  .wrap:before{left:50%;top:0;width:34px;height:100%;transform:translateX(-50%)}
+  .wrap:after{top:50%;left:0;height:34px;width:100%;transform:translateY(-50%)}
+  .wrap .wlabel{position:relative;z-index:1;background:rgba(0,0,0,.45);padding:10px 18px;border-radius:999px;font-weight:800;font-size:17px}
+  .wrap.open{transform:translateY(-105%) rotate(-4deg);opacity:0;pointer-events:none}
+  .bar .fill{width:0;background:linear-gradient(90deg,var(--green2),#2e9e63)}
+  .compare{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+  .compare th,.compare td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:center}
+  .compare th:first-child,.compare td:first-child{text-align:left;color:var(--muted);font-weight:600}
+  .compare td.win{background:#fff3cd;font-weight:800;border-radius:6px}
+  .verdict{background:#f0f7f1;border:1px solid #cfe5d4;border-radius:12px;padding:12px 14px;line-height:1.55;margin-top:12px}
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+  @media(max-width:560px){header h1{font-size:34px}.card{padding:16px}.btns button{min-width:calc(50% - 5px)} .compare{font-size:12px}}
+  @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
 <div class="snow" id="snow"></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
 
 <header>
   <div class="logo">🦌</div>
@@ -153,17 +196,21 @@
   </section>
 
   <section class="card" id="trace">
-    <h2>🤖 The agents are on it…</h2>
+    <h2>🤖 The agents are debating…</h2>
+    <div class="progress"><div class="pfill" id="traceProgress"></div></div>
     <div id="traceBody"></div>
   </section>
 
   <section class="card" id="results">
     <h2>🏆 Dasher's picks</h2>
     <div id="picks"></div>
+    <div id="compare"></div>
     <h2 style="margin-top:22px">✉️ Card message, ready to copy</h2>
     <div class="cardmsg" id="cardMsg"></div>
     <div class="btns">
       <button class="primary" id="copyCard">Copy card</button>
+      <button id="downloadCard">Download card image</button>
+      <button id="reroll">🎲 Reroll alternatives</button>
       <button id="share">Share this search</button>
       <button id="again">Try another person</button>
     </div>
@@ -204,10 +251,20 @@
     snow.appendChild(s);
   }
 
-  // countdown
-  var days = Dasher.daysToChristmas();
-  $('countdown').textContent = days === 0 ? '🎄 Merry Christmas — it is today!'
-    : '🎄 ' + days + ' day' + (days === 1 ? '' : 's') + ' to Christmas';
+  // countdown (live)
+  function tickCountdown() {
+    var now = new Date(), year = now.getFullYear();
+    var xmas = new Date(year, 11, 25);
+    if (now > new Date(year, 11, 26)) xmas = new Date(year + 1, 11, 25);
+    var ms = xmas - now, el = $('countdown');
+    if (ms <= 0) { el.textContent = '🎄 Merry Christmas — it is today!'; return; }
+    var d = Math.floor(ms / 86400000), h = Math.floor(ms / 3600000) % 24,
+        m = Math.floor(ms / 60000) % 60, sec = Math.floor(ms / 1000) % 60;
+    el.textContent = '🎄 ' + d + 'd ' + h + 'h ' + m + 'm ' + sec + 's to Christmas' +
+      (d <= 7 ? ' — in-store / instant gifts win now' : '');
+    el.classList.toggle('urgent', d <= 7);
+  }
+  tickCountdown(); setInterval(tickCountdown, 1000);
 
   // interest chips
   var selected = {};
@@ -244,63 +301,190 @@
     };
   }
 
+  function esc(x) { return String(x).replace(/[&<>"']/g, function (c) {
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function bar(label, val, max) {
     return '<div class="bar">' + label + ' ' + val + '/' + max +
-      '<div class="track"><div class="fill" style="width:' + Math.round(val / max * 100) + '%"></div></div></div>';
+      '<div class="track"><div class="fill" data-w="' + Math.round(val / max * 100) + '"></div></div></div>';
+  }
+  var AGENT_ICONS = {'Profiler':'🕵️','Constraint checker':'⚖️','Brainstormer':'💡','Critic':'🧐','Card writer':'✍️'};
+  var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function confetti() {
+    if (reduced) return;
+    var cv = $('confetti'), ctx = cv.getContext('2d');
+    cv.width = innerWidth; cv.height = innerHeight;
+    var colors = ['#d4a017','#c0392b','#2e9e63','#fff8ec','#f6d365'], parts = [];
+    for (var i = 0; i < 160; i++) parts.push({
+      x: innerWidth/2 + (Math.random()-.5)*innerWidth*.7, y: innerHeight*.35,
+      vx: (Math.random()-.5)*11, vy: -(4+Math.random()*8),
+      w: 5+Math.random()*7, h: 8+Math.random()*8, r: Math.random()*Math.PI,
+      vr: (Math.random()-.5)*.3, c: colors[i % colors.length], life: 1 });
+    var t0 = performance.now();
+    (function frame(t) {
+      ctx.clearRect(0,0,cv.width,cv.height);
+      parts.forEach(function (q) {
+        q.x += q.vx; q.y += q.vy; q.vy += .28; q.vx *= .99; q.r += q.vr; q.life -= .008;
+        ctx.save(); ctx.translate(q.x,q.y); ctx.rotate(q.r);
+        ctx.globalAlpha = Math.max(0,q.life); ctx.fillStyle = q.c;
+        ctx.fillRect(-q.w/2,-q.h/2,q.w,q.h); ctx.restore();
+      });
+      if (t - t0 < 2600) requestAnimationFrame(frame); else ctx.clearRect(0,0,cv.width,cv.height);
+    })(t0);
+  }
+  // UI-side mirror of engine scoring, only to rank reroll alternatives beyond top-3
+  function rankAll(profile) {
+    return Dasher.GIFTS.filter(function (g) {
+      return profile.age >= g.ages[0] && profile.age <= g.ages[1] &&
+        !g.avoidTags.some(function (t) { return profile.avoid.indexOf(t) !== -1; }) &&
+        !(profile.relationship === 'colleague' && g.avoidTags.indexOf('experiences') !== -1) &&
+        g.price <= profile.budget * 1.15;
+    }).map(function (g) {
+      var matched = g.tags.filter(function (t) { return profile.interests.indexOf(t) !== -1; });
+      var interest = profile.interests.length ? Math.min(40, matched.length / Math.min(2, profile.interests.length) * 40) : 15;
+      var budgetS = g.price <= profile.budget ? 15 + 10 * Math.min(1, (g.price / Math.max(1, profile.budget)) / .8)
+                                               : Math.max(0, 15 - (g.price - profile.budget) / 4);
+      var vibe = g.vibes.indexOf(profile.vibe) !== -1 ? 20 : 6, orig = g.rarity * 5;
+      return { gift: g, matched: matched,
+        parts: { interest: Math.round(interest), budget: Math.round(budgetS), vibe: vibe, originality: orig },
+        total: Math.round(interest + budgetS + vibe + orig) };
+    }).sort(function (a,b) { return b.total - a.total; });
   }
 
-  var lastCard = '';
-  function run() {
-    var profile = profileFromForm();
-    var r = Dasher.run(profile);
-
-    // trace
-    var traceEl = $('trace'), body = $('traceBody');
-    body.innerHTML = '';
-    traceEl.style.display = 'block';
-    $('results').style.display = 'none';
-    r.trace.forEach(function (t, i) {
-      var d = document.createElement('div');
-      d.className = 'agent';
-      d.innerHTML = '<b>' + (i + 1) + '. ' + t.agent + '</b><ul>' +
-        t.lines.map(function (l) { return '<li>' + l + '</li>'; }).join('') + '</ul>';
-      body.appendChild(d);
-      setTimeout(function () { d.classList.add('show'); }, 350 * i + 100);
+  var lastCard = '', lastProfile = null, lastPicks = [], excluded = {};
+  function pickHTML(pick, i) {
+    var medals = ['🥇 Dasher’s top pick','🥈 Strong runner-up','🥉 Wildcard'];
+    return '<div class="pick' + (i === 0 ? ' top' : '') + '">' +
+      (i === 0 ? '<button class="wrap" type="button" aria-label="Unwrap top pick"><span class="wlabel">🎁 Tap to unwrap Dasher’s top pick</span></button>' : '') +
+      '<div class="head"><span class="emoji">' + pick.gift.emoji + '</span>' +
+      '<span class="name">' + esc(pick.gift.name) + '</span>' +
+      '<span class="medal">' + medals[i] + '</span>' +
+      '<span class="price">~US$' + pick.gift.price + '</span></div>' +
+      '<div class="blurb">' + esc(pick.gift.blurb) + ' <a href="https://www.google.com/search?q=' +
+        encodeURIComponent(pick.gift.name + ' buy') + '" target="_blank" rel="noopener">Where to buy ↗</a></div>' +
+      '<div>Agent score: <span class="score" data-score="' + pick.total + '">0</span>/100' +
+      (pick.matched.length ? ' · matches ' + esc(pick.matched.join(', ')) : '') + '</div>' +
+      '<div class="bars">' + bar('Interest', pick.parts.interest, 40) + bar('Budget', pick.parts.budget, 25) +
+        bar('Vibe', pick.parts.vibe, 20) + bar('Originality', pick.parts.originality, 15) + '</div></div>';
+  }
+  function renderCompare(picks) {
+    if (picks.length < 2) { $('compare').innerHTML = ''; return; }
+    var rows = [['Price (USD est.)', function(p){return p.gift.price;}, function(p){return '~US$'+p.gift.price;}, false],
+      ['Total score', function(p){return p.total;}, function(p){return p.total+'/100';}, true],
+      ['Interest fit', function(p){return p.parts.interest;}, function(p){return p.parts.interest+'/40';}, true],
+      ['Budget fit', function(p){return p.parts.budget;}, function(p){return p.parts.budget+'/25';}, true],
+      ['Vibe', function(p){return p.parts.vibe;}, function(p){return p.parts.vibe+'/20';}, true],
+      ['Originality', function(p){return p.parts.originality;}, function(p){return p.parts.originality+'/15';}, true]];
+    var html = '<h2 style="margin-top:22px">⚔️ Head-to-head</h2><table class="compare"><tr><th></th>' +
+      picks.map(function(p){return '<th>' + p.gift.emoji + ' ' + esc(p.gift.name) + '</th>';}).join('') + '</tr>';
+    rows.forEach(function (row) {
+      var vals = picks.map(row[1]), best = row[3] ? Math.max.apply(null, vals) : Math.min.apply(null, vals);
+      html += '<tr><td>' + row[0] + '</td>' + picks.map(function(p,i){
+        return '<td class="' + (vals[i] === best ? 'win' : '') + '">' + row[2](p) + '</td>'; }).join('') + '</tr>';
     });
-
-    // results after trace
+    var top = picks[0], second = picks[1];
+    html += '</table><div class="verdict">🏆 <b>Verdict:</b> ' + esc(top.gift.name) + ' wins by ' +
+      (top.total - second.total) + ' points over ' + esc(second.gift.name) +
+      ' — the agents argued, the receipts above settled it.</div>';
+    $('compare').innerHTML = html;
+  }
+  function renderPicks(picks, celebrate) {
+    lastPicks = picks;
+    $('picks').innerHTML = picks.length ? picks.map(pickHTML).join('')
+      : '<p>Dasher found nothing that fits — try raising the budget a little. 🦌</p>';
+    renderCompare(picks);
+    var wrap = document.querySelector('.wrap');
+    if (wrap) wrap.onclick = function () { wrap.classList.add('open'); confetti(); };
+    requestAnimationFrame(function () {
+      document.querySelectorAll('.pick').forEach(function (el, i) {
+        setTimeout(function () { el.classList.add('reveal'); }, reduced ? 0 : i * 160);
+      });
+      document.querySelectorAll('.bar .fill').forEach(function (el) {
+        setTimeout(function () { el.style.width = el.getAttribute('data-w') + '%'; }, reduced ? 0 : 250);
+      });
+      document.querySelectorAll('[data-score]').forEach(function (el) {
+        var target = +el.getAttribute('data-score'), t0 = performance.now();
+        (function count(t) { var k = reduced ? 1 : Math.min(1, (t - t0) / 900);
+          el.textContent = Math.round(target * k); if (k < 1) requestAnimationFrame(count); })(t0);
+      });
+    });
+    if (celebrate && picks.length) setTimeout(confetti, reduced ? 0 : 450);
+  }
+  function run() {
+    var profile = profileFromForm(); lastProfile = profile; excluded = {};
+    var r = Dasher.run(profile);
+    r.picks.forEach(function (p) { excluded[p.gift.name] = true; });
+    var traceEl = $('trace'), body = $('traceBody');
+    body.innerHTML = ''; traceEl.style.display = 'block'; $('results').style.display = 'none';
+    $('traceProgress').style.width = '0';
+    traceEl.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    r.trace.forEach(function (t, i) {
+      var d = document.createElement('div'); d.className = 'agent';
+      d.innerHTML = '<div class="who"><span class="avatar">' + (AGENT_ICONS[t.agent] || '🤖') + '</span><b>' +
+        (i + 1) + '. ' + esc(t.agent) + '</b><span class="status">thinking <span class="typing"><span></span><span></span><span></span></span></span></div><ul>' +
+        t.lines.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>';
+      body.appendChild(d);
+      setTimeout(function () {
+        d.classList.add('show','done');
+        d.querySelector('.status').textContent = '✓ done';
+        $('traceProgress').style.width = Math.round((i + 1) / r.trace.length * 100) + '%';
+      }, reduced ? 0 : 420 * i + 120);
+    });
     setTimeout(function () {
-      var picksEl = $('picks');
-      if (!r.picks.length) {
-        picksEl.innerHTML = '<p>Dasher found nothing that fits — try raising the budget a little. 🦌</p>';
-      } else {
-        picksEl.innerHTML = r.picks.map(function (p, i) {
-          return '<div class="pick' + (i === 0 ? ' top' : '') + '">' +
-            '<div class="head"><span class="emoji">' + p.gift.emoji + '</span>' +
-            '<span class="name">' + (i === 0 ? '🥇 ' : '') + p.gift.name + '</span>' +
-            '<span class="price">~US$' + p.gift.price + '</span></div>' +
-            '<div class="blurb">' + p.gift.blurb + ' <a href="https://www.google.com/search?q=' + encodeURIComponent(p.gift.name + ' buy') + '" target="_blank" rel="noopener">Where to buy ↗</a></div>' +
-            '<div>Agent score: <span class="score">' + p.total + '/100</span>' +
-            (p.matched.length ? ' · matches ' + p.matched.join(', ') : '') + '</div>' +
-            '<div class="bars">' +
-              bar('Interest', p.parts.interest, 40) + bar('Budget', p.parts.budget, 25) +
-              bar('Vibe', p.parts.vibe, 20) + bar('Originality', p.parts.originality, 15) +
-            '</div></div>';
-        }).join('');
-      }
-      lastCard = r.card;
-      $('cardMsg').textContent = r.card;
+      renderPicks(r.picks, true);
+      lastCard = r.card; $('cardMsg').textContent = r.card;
       $('results').style.display = 'block';
-      $('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
-
-      // shareable state in hash
+      $('results').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
       var q = 'r=' + profile.relationship + '&a=' + profile.age + '&v=' + profile.vibe +
         '&b=' + profile.budget + '&i=' + profile.interests.join(',') +
         (profile.avoid.length ? '&x=' + profile.avoid.join(',') : '');
       history.replaceState(null, '', '#' + q);
-    }, 350 * r.trace.length + 500);
+    }, reduced ? 50 : 420 * r.trace.length + 550);
   }
-
+  $('reroll').onclick = function () {
+    if (!lastProfile) return;
+    var next = rankAll(lastProfile).filter(function (p) { return !excluded[p.gift.name]; }).slice(0, 3);
+    if (!next.length) { toast('No more alternatives — Dasher is out of ideas 🦌'); return; }
+    next.forEach(function (p) { excluded[p.gift.name] = true; });
+    var oldTop = lastPicks[0] && lastPicks[0].gift.name.toLowerCase();
+    renderPicks(next, true);
+    if (oldTop && lastCard.toLowerCase().indexOf(oldTop) !== -1) {
+      lastCard = lastCard.replace(new RegExp(oldTop.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), next[0].gift.name.toLowerCase());
+      $('cardMsg').textContent = lastCard;
+    }
+    toast('Fresh alternatives, same receipts 🎲');
+  };
+  function cardCanvas() {
+    var cv = document.createElement('canvas'); cv.width = 1200; cv.height = 800;
+    var x = cv.getContext('2d'), g = x.createLinearGradient(0,0,1200,800);
+    g.addColorStop(0,'#14532d'); g.addColorStop(1,'#082a20');
+    x.fillStyle = g; x.fillRect(0,0,1200,800);
+    x.strokeStyle = '#d4a017'; x.lineWidth = 6; x.strokeRect(36,36,1128,728);
+    x.textAlign = 'center'; x.fillStyle = '#fff8ec';
+    x.font = '90px serif'; x.fillText(lastPicks[0] ? lastPicks[0].gift.emoji : '🎄', 600, 170);
+    x.font = 'bold 54px Georgia,serif';
+    x.fillText(lastPicks[0] ? lastPicks[0].gift.name : 'Merry Christmas', 600, 250);
+    if (lastPicks[0]) { x.font = '32px sans-serif'; x.fillStyle = '#f6d365';
+      x.fillText('~US$' + lastPicks[0].gift.price + ' · agent score ' + lastPicks[0].total + '/100', 600, 305); }
+    x.fillStyle = '#fff8ec'; x.font = '36px Georgia,serif';
+    var words = lastCard.split(/\s+/), line = '', y = 400;
+    words.forEach(function (w) {
+      if ((line + ' ' + w).length > 52) { x.fillText(line, 600, y); y += 52; line = w; }
+      else line = line ? line + ' ' + w : w;
+    });
+    if (line) x.fillText(line, 600, y);
+    x.font = '28px sans-serif'; x.fillStyle = '#b9cec0';
+    x.fillText('🦌 Dasher — the gift-finding agent', 600, 720);
+    return cv;
+  }
+  $('downloadCard').onclick = function () {
+    if (!lastCard) { toast('Ask Dasher first 🦌'); return; }
+    cardCanvas().toBlob(function (blob) {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = 'dasher-card.png'; a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+      toast('Card image downloaded 🎁');
+    }, 'image/png');
+  };
   $('go').onclick = function () {
     if (!Object.keys(selected).filter(function (k) { return selected[k]; }).length) {
       $('interestHint').style.display = 'block';
@@ -316,7 +500,14 @@
   };
   $('share').onclick = function () {
     var url = location.href;
-    if (navigator.share) navigator.share({ title: 'Dasher — gift-finding agent', url: url });
+    if (lastCard && navigator.canShare) {
+      cardCanvas().toBlob(function (blob) {
+        var file = new File([blob], 'dasher-card.png', { type: 'image/png' });
+        if (navigator.canShare({ files: [file] }))
+          navigator.share({ title: 'Dasher — gift-finding agent', text: lastCard, url: url, files: [file] }).catch(function(){});
+        else if (navigator.share) navigator.share({ title: 'Dasher — gift-finding agent', url: url });
+      }, 'image/png');
+    } else if (navigator.share) navigator.share({ title: 'Dasher — gift-finding agent', url: url });
     else if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { toast('Link copied — send it to a friend 🎁'); });
   };
 
