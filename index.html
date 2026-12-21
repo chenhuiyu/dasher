@@ -134,10 +134,10 @@
     <label>They're into… (pick any)</label>
     <div class="chips" id="interests"></div>
 
-    <label>Budget</label>
+    <label>Budget (USD estimate)</label>
     <div class="slider-wrap">
       <input type="range" id="budget" min="10" max="150" step="5" value="50">
-      <div class="budget-val" id="budgetVal">$50</div>
+      <div class="budget-val" id="budgetVal">US$50</div>
     </div>
 
     <label>Please avoid</label>
@@ -223,7 +223,7 @@
   });
 
   var budget = $('budget');
-  budget.oninput = function () { $('budgetVal').textContent = '$' + budget.value; };
+  budget.oninput = function () { $('budgetVal').textContent = 'US$' + budget.value; };
 
   function toast(msg) {
     var t = $('toast'); t.textContent = msg; t.classList.add('show');
@@ -320,7 +320,7 @@
     if (params.r) $('relationship').value = params.r;
     if (params.a) $('age').value = params.a;
     if (params.v) $('vibe').value = params.v;
-    if (params.b) { budget.value = params.b; $('budgetVal').textContent = '$' + params.b; }
+    if (params.b) { budget.value = params.b; $('budgetVal').textContent = 'US$' + params.b; }
     if (params.i) params.i.split(',').forEach(function (name) {
       if (Dasher.INTERESTS.indexOf(name) !== -1) {
         selected[name] = true;
