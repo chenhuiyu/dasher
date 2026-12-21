@@ -131,7 +131,8 @@
       </div>
     </div>
 
-    <label>They're into… (pick any)</label>
+    <label>They're into… (pick at least one for sharper picks)</label>
+    <div id="interestHint" style="display:none;color:#c0392b;font-size:14px;margin:4px 0 8px">Pick at least one interest — otherwise Dasher has to guess and picks get generic.</div>
     <div class="chips" id="interests"></div>
 
     <label>Budget (USD estimate)</label>
@@ -277,8 +278,8 @@
           return '<div class="pick' + (i === 0 ? ' top' : '') + '">' +
             '<div class="head"><span class="emoji">' + p.gift.emoji + '</span>' +
             '<span class="name">' + (i === 0 ? '🥇 ' : '') + p.gift.name + '</span>' +
-            '<span class="price">~$' + p.gift.price + '</span></div>' +
-            '<div class="blurb">' + p.gift.blurb + '</div>' +
+            '<span class="price">~US$' + p.gift.price + '</span></div>' +
+            '<div class="blurb">' + p.gift.blurb + ' <a href="https://www.google.com/search?q=' + encodeURIComponent(p.gift.name + ' buy') + '" target="_blank" rel="noopener">Where to buy ↗</a></div>' +
             '<div>Agent score: <span class="score">' + p.total + '/100</span>' +
             (p.matched.length ? ' · matches ' + p.matched.join(', ') : '') + '</div>' +
             '<div class="bars">' +
@@ -300,7 +301,15 @@
     }, 350 * r.trace.length + 500);
   }
 
-  $('go').onclick = run;
+  $('go').onclick = function () {
+    if (!Object.keys(selected).filter(function (k) { return selected[k]; }).length) {
+      $('interestHint').style.display = 'block';
+      $('interests').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    $('interestHint').style.display = 'none';
+    run();
+  };
   $('again').onclick = function () { window.scrollTo({ top: 0, behavior: 'smooth' }); };
   $('copyCard').onclick = function () {
     if (navigator.clipboard) navigator.clipboard.writeText(lastCard).then(function () { toast('Card copied ✉️'); });
