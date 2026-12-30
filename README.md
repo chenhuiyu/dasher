@@ -7,6 +7,12 @@
 Built for [Merry Shipmas](https://merryshipmas.com) (NERDCONF's Christmas hackathon), Open build challenge.
 Live link: https://chenhuiyu.github.io/dasher/
 
+![Dasher   /   From a wish list to a shortlist](docs/workflow-overview.svg)
+
+## Try a constraint
+
+[Open Dasher](https://chenhuiyu.github.io/dasher/). Pick a reader who enjoys cooking and set a budget. Run it once, add a kitchen item to the avoid-list, then compare the shortlist and rejection reasons. The budget rule allows a 15% stretch. Check the final price before using a recommendation.
+
 ## What it does
 
 You describe the recipient — relationship, age, interests, budget, vibe, and what to avoid.
@@ -30,7 +36,7 @@ Dasher is a five-agent pipeline that runs **entirely in the browser** — no acc
    ranks them, and explains its rejections
 5. **Card writer** — drafts a personalised card message
 
-The trace on the page is the real reasoning, not a loading animation. The engine is a
+The trace shows the filters and ranking decisions made by the local engine. The engine is a
 dependency-free module (`engine.js`) that runs identically in the browser and in Node,
 which is how it's unit-tested (`node test.js`).
 
@@ -59,15 +65,3 @@ Any static host works — the whole app is `index.html` + `engine.js`:
 
 Huiyu Chen — Machine Learning Engineer working on multimodal foundation models and AI agents.
 Starting point: built new during the Merry Shipmas sprint (18 Dec 2026), no prior code reused.
-
-## How to run
-
-No build step, no API key — it is a static page:
-
-```bash
-git clone https://github.com/chenhuiyu/dasher.git
-open dasher/index.html        # or serve the folder with any static server
-node dasher/test.js           # engine tests
-```
-
-Live demo: https://chenhuiyu.github.io/dasher/
