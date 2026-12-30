@@ -59,3 +59,15 @@ Any static host works — the whole app is `index.html` + `engine.js`:
 
 Huiyu Chen — Machine Learning Engineer working on multimodal foundation models and AI agents.
 Starting point: built new during the Merry Shipmas sprint (18 Dec 2026), no prior code reused.
+
+## How to run
+
+No build step, no API key — it is a static page:
+
+```bash
+git clone https://github.com/chenhuiyu/dasher.git
+open dasher/index.html        # or serve the folder with any static server
+node dasher/test.js           # engine tests
+```
+
+Live demo: https://chenhuiyu.github.io/dasher/
