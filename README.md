@@ -1,5 +1,7 @@
 # Dasher 🦌 — the gift-finding agent
 
+[![Last commit](https://img.shields.io/github/last-commit/chenhuiyu/dasher)](https://github.com/chenhuiyu/dasher/commits) [![Stars](https://img.shields.io/github/stars/chenhuiyu/dasher?style=flat)](https://github.com/chenhuiyu/dasher/stargazers)
+
 **Tell Dasher who you're buying for. Five tiny agents profile, brainstorm, argue, and pick the perfect Christmas gift — with receipts.**
 
 Built for [Merry Shipmas](https://merryshipmas.com) (NERDCONF's Christmas hackathon), Open build challenge.
