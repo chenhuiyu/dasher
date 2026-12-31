@@ -65,3 +65,7 @@ Any static host works — the whole app is `index.html` + `engine.js`:
 
 Huiyu Chen — Machine Learning Engineer working on multimodal foundation models and AI agents.
 Starting point: built new during the Merry Shipmas sprint (18 Dec 2026), no prior code reused.
+
+---
+
+[Project map · 项目地图](https://github.com/chenhuiyu/chenhuiyu.github.io#项目地图--project-map) · [Build an agent](https://github.com/chenhuiyu/agent-engineering-from-scratch) · [Research briefs](https://github.com/chenhuiyu/crewline)
