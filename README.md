@@ -2,7 +2,9 @@
 
 [![Last commit](https://img.shields.io/github/last-commit/chenhuiyu/dasher)](https://github.com/chenhuiyu/dasher/commits) [![Stars](https://img.shields.io/github/stars/chenhuiyu/dasher?style=flat)](https://github.com/chenhuiyu/dasher/stargazers)
 
-**Tell Dasher who you're buying for. Five tiny agents profile, brainstorm, argue, and pick the perfect Christmas gift — with receipts.**
+**Can a gift recommender respect a budget and a hard veto?** Dasher ranks three gift ideas and shows how each fits the recipient. Compare two runs for the same home cook, one with “no kitchen gadgets” and one without.
+
+For a budget of 40, the 15% stretch rule allows up to 46. Separate a recommendation above your preferred price from one that violates the stated exclusion. Treat displayed prices as estimates until checked.
 
 Built for [Merry Shipmas](https://merryshipmas.com) (NERDCONF's Christmas hackathon), Open build challenge.
 Live link: https://chenhuiyu.github.io/dasher/
